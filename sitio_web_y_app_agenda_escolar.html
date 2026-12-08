@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Escolar - Organización para Familias y Tutores</title>
+  <meta name="description" content="Aplicación web gratuita para organizar salas de jardín, preescolar y primaria entre familias y responsables: tareas, mochila, calendario compartido, agenda privada y chat." />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+    }
+    /* Ocultar barra de scroll interna para simular pantalla nativa de celular */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Animación suave para notificaciones emergentes */
+    @keyframes slideDown {
+      0% { transform: translateY(-100%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-toast {
+      animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Modo pantalla completa en móviles cuando el usuario abre la App directa */
+    .app-fullscreen-mode {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      z-index: 9999 !important;
+    }
+    .app-fullscreen-mode #phone-screen {
+      border-radius: 0 !important;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA DE NAVEGACIÓN DEL SITIO WEB                                       -->
+  <!-- ======================================================================= -->
+  <nav id="site-navbar" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#inicio-web" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-[#1E3A8A] text-white flex items-center justify-center text-xl shadow-sm">
+          🎒
+        </div>
+        <div>
+          <span class="font-extrabold text-lg text-[#1E3A8A] tracking-tight block leading-none">Agenda Escolar</span>
+          <span class="text-[11px] font-semibold text-amber-600">Familias &amp; Tutores Conectados</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+        <a href="#como-funciona" class="hover:text-[#1E3A8A] transition">¿Cómo funciona?</a>
+        <a href="#funciones" class="hover:text-[#1E3A8A] transition">Funciones</a>
+        <a href="#probar-app" class="hover:text-[#1E3A8A] transition">Probar App en Vivo</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleFullScreenApp(true)" class="bg-[#F59E0B] hover:bg-amber-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span>Abrir App</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- SECCIÓN HERO + APLICACIÓN REAL INTERACTIVA                              -->
+  <!-- ======================================================================= -->
+  <section id="probar-app" class="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-amber-50/70 py-8 sm:py-14 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Columna Izquierda: Explicación del Proyecto -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 text-[#1E3A8A] text-xs font-extrabold">
+            <i class="fa-solid fa-graduation-cap"></i> JARDÍN • PREESCOLAR • PRIMARIA
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black text-slate-900 leading-tight tracking-tight">
+            Organiza la vida escolar de los chicos <span class="text-[#1E3A8A]">sin perderte nada</span> en el grupo de la sala.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+            <strong>Agenda Escolar</strong> separa lo importante del ruido diario: calendario compartido de actos y reuniones, lista de tareas y materiales para la mochila, chat con documentos y una agenda privada exclusiva para cada familia.
+          </p>
+
+          <!-- Tarjeta de acceso rápido para probar -->
+          <div class="bg-white p-5 rounded-3xl shadow-md border border-slate-200/80 max-w-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E3A8A]">
+                🚀 Salas de prueba precargadas
+              </span>
+              <span class="text-[11px] bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
+                Guardado automático activo
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-slate-800">Jardín - Sala Roja</p>
+                  <p class="text-slate-500 mt-0.5">Código: <strong class="text-[#1E3A8A] font-mono">SALA-ROJA</strong> | Clave: <strong class="font-mono">1234</strong></p>
+                </div>
+                <button onclick="quickDemoLogin('SALA-ROJA')" class="px-3 py-1.5 bg-[#1E3A8A] text-white font-bold rounded-xl hover:bg-blue-800 transition">
+                  Entrar
+                </button>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-slate-800">Primaria - 3° Grado B</p>
+                  <p class="text-slate-500 mt-0.5">Código: <strong class="text-[#1E3A8A] font-mono">3GRADO-B</strong> | Clave: <strong class="font-mono">2026</strong></p>
+                </div>
+                <button onclick="quickDemoLogin('3GRADO-B')" class="px-3 py-1.5 bg-[#1E3A8A] text-white font-bold rounded-xl hover:bg-blue-800 transition">
+                  Entrar
+                </button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i> También puedes <strong>crear tu propia sala real</strong> desde la pestaña <em>"Crear Sala / Curso"</em> en el teléfono y compartir el enlace generado con otras personas.
+            </p>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="toggleFullScreenApp(true)" class="px-6 py-3.5 bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-sm rounded-2xl shadow-lg transition flex items-center gap-2">
+              <i class="fa-solid fa-expand"></i> Usar App en Pantalla Completa
+            </button>
+            <button onclick="resetDemoData()" class="px-4 py-3.5 bg-white hover:bg-slate-100 text-slate-600 font-semibold text-xs rounded-2xl border border-slate-300 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-left"></i> Restaurar datos de fábrica
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Aplicación Real dentro de Marco Móvil Responsivo -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div id="phone-wrapper" class="relative w-full max-w-[395px] h-[780px] max-h-[88vh] bg-slate-900 rounded-[46px] p-3 shadow-2xl border-[4px] border-slate-800 flex flex-col transition-all">
+            
+            <!-- Notch superior (oculto en modo pantalla completa) -->
+            <div id="phone-notch" class="absolute top-3 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-900 rounded-b-2xl z-30 flex items-center justify-center gap-2">
+              <div class="w-10 h-1 bg-slate-700 rounded-full"></div>
+              <div class="w-2 h-2 bg-slate-700 rounded-full"></div>
+            </div>
+
+            <!-- Pantalla interna de la Aplicación -->
+            <div id="phone-screen" class="relative flex-1 bg-[#F4F7FB] rounded-[36px] overflow-hidden flex flex-col">
+              
+              <!-- Barra de estado del teléfono -->
+              <div class="bg-[#1E3A8A] text-white px-5 pt-2.5 pb-1.5 flex justify-between items-center text-[11px] font-semibold z-20 select-none">
+                <span id="status-clock">18:00</span>
+                <div class="flex items-center gap-2">
+                  <button id="exit-fullscreen-btn" onclick="toggleFullScreenApp(false)" class="hidden bg-amber-500 text-white px-2 py-0.5 rounded text-[10px] font-bold">
+                    <i class="fa-solid fa-compress mr-1"></i>Salir Pantalla Completa
+                  </button>
+                  <i class="fa-solid fa-signal"></i>
+                  <i class="fa-solid fa-wifi"></i>
+                  <i class="fa-solid fa-battery-full"></i>
+                </div>
+              </div>
+
+              <!-- Notificación Push / Toast Emergente -->
+              <div id="push-banner" class="hidden absolute top-9 left-3 right-3 z-50 bg-slate-900/95 text-white p-3.5 rounded-2xl shadow-xl border border-slate-700 animate-toast">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-[#F59E0B] flex items-center justify-center text-white shrink-0 text-base">
+                    <i id="push-icon" class="fa-solid fa-bell"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-center">
+                      <p id="push-title" class="text-xs font-bold text-amber-400">Agenda Escolar</p>
+                      <span class="text-[10px] text-slate-400">Ahora</span>
+                    </div>
+                    <p id="push-body" class="text-xs text-slate-100 mt-0.5 leading-snug"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cabecera Dinámica de la App -->
+              <header id="app-header" class="hidden bg-[#1E3A8A] text-white px-4 pb-3 pt-1 shadow-md z-10">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span id="header-nivel" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#F59E0B] text-white">JARDÍN</span>
+                      <span id="header-institucion" class="text-[11px] text-blue-200 truncate">Jardín N° 901</span>
+                    </div>
+                    <h2 id="header-sala" class="text-base font-bold truncate mt-0.5">Sala Roja</h2>
+                  </div>
+
+                  <button onclick="switchTab('inicio')" class="bg-blue-800/90 hover:bg-blue-700 border border-blue-600 px-2.5 py-1.5 rounded-xl text-left shrink-0 transition">
+                    <p class="text-[9px] text-blue-200 uppercase font-semibold">Alumno/a</p>
+                    <p id="header-hijo" class="text-xs font-bold text-white flex items-center gap-1">
+                      Mateo <i class="fa-solid fa-chevron-down text-[9px] text-amber-400"></i>
+                    </p>
+                  </button>
+                </div>
+              </header>
+
+              <!-- CONTENIDO PRINCIPAL DE LA APP -->
+              <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar relative">
+                <!-- Se renderiza dinámicamente -->
+              </main>
+
+              <!-- BARRA DE NAVEGACIÓN INFERIOR (6 PESTAÑAS) -->
+              <nav id="bottom-nav" class="hidden bg-white border-t border-slate-200 px-1 py-1.5 grid grid-cols-6 items-center shadow-lg z-20">
+                <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[#1E3A8A] transition">
+                  <i class="fa-solid fa-house text-base"></i>
+                  <span class="text-[10px] font-semibold mt-0.5">Inicio</span>
+                </button>
+                <button onclick="switchTab('individual')" data-tab="individual" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+                  <i class="fa-solid fa-user-shield text-base"></i>
+                  <span class="text-[10px] font-semibold mt-0.5">Individual</span>
+                </button>
+                <button onclick="switchTab('tareas')" data-tab="tareas" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition relative">
+                  <i class="fa-solid fa-square-check text-base"></i>
+                  <span id="badge-tareas" class="absolute top-0.5 right-2.5 w-4 h-4 bg-emerald-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">3</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Tareas</span>
+                </button>
+                <button onclick="switchTab('calendario')" data-tab="calendario" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition">
+                  <i class="fa-solid fa-calendar-days text-base"></i>
+                  <span class="text-[10px] font-semibold mt-0.5">Calendario</span>
+                </button>
+                <button onclick="switchTab('chat')" data-tab="chat" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition relative">
+                  <i class="fa-solid fa-comments text-base"></i>
+                  <span id="badge-chat" class="absolute top-0.5 right-2.5 w-2 h-2 bg-[#F59E0B] rounded-full"></span>
+                  <span class="text-[10px] font-semibold mt-0.5">Chat</span>
+                </button>
+                <button onclick="switchTab('avisos')" data-tab="avisos" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 transition relative">
+                  <i class="fa-solid fa-bell text-base"></i>
+                  <span id="badge-avisos" class="absolute top-0.5 right-2.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">4</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Avisos</span>
+                </button>
+              </nav>
+
+              <!-- Barra gestual inferior -->
+              <div class="bg-white pb-1.5 pt-0.5 flex justify-center">
+                <div class="w-28 h-1 bg-slate-300 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SECCIÓN EXPLICATIVA: ¿CÓMO FUNCIONA?                                    -->
+  <!-- ======================================================================= -->
+  <section id="como-funciona" class="py-16 bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Simple, rápido y sin registros complejos</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">¿Cómo funciona Agenda Escolar?</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-3">
+          Pensado para que cualquier mamá, papá o familiar pueda organizar la rutina escolar en menos de un minuto.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Paso 1 -->
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-blue-100 text-[#1E3A8A] font-black text-xl flex items-center justify-center">1</div>
+          <h3 class="text-lg font-bold text-slate-900">Crea o únete a una Sala</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Un responsable o docente crea el curso (ej. <em>"Sala Roja"</em> o <em>"3° Grado B"</em>) con un código y contraseña. Si tienes chicos en distintos grados, puedes alternar entre salas con un toque.
+          </p>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 font-black text-xl flex items-center justify-center">2</div>
+          <h3 class="text-lg font-bold text-slate-900">Comparte el enlace directo</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Con el botón <strong>"Compartir Código con Tutores"</strong> copias una invitación lista para pegar en WhatsApp con el link directo de esta web, el código y la clave.
+          </p>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 font-black text-xl flex items-center justify-center">2</div>
+          <h3 class="text-lg font-bold text-slate-900">Comparte el enlace directo</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Con el botón <strong>"Compartir Código con Otros Padres"</strong> copias una invitación lista para pegar en WhatsApp con el link directo de esta web, el código y la clave.
+          </p>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/80 space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 font-black text-xl flex items-center justify-center">3</div>
+          <h3 class="text-lg font-bold text-slate-900">Prepara la mochila sin olvidos</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Pasa eventos del calendario común directo a tu lista de tareas, marca lo que ya guardaste en la mochila y revisa el resumen nocturno de las 20:00 hs.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SECCIÓN FUNCIONES PRINCIPALES                                           -->
+  <!-- ======================================================================= -->
+  <section id="funciones" class="py-16 bg-slate-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#1E3A8A]">Todo en un solo lugar</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-2">6 herramientas diseñadas para familias</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/70 space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-[#1E3A8A] flex items-center justify-center text-lg">
+            <i class="fa-solid fa-school"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Multi-Sala y Multi-Hijo</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Administra jardín, preescolar y primaria desde una misma pantalla cambiando de alumno rápidamente.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/70 space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Agenda Individual Privada</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Anota turnos médicos, cumpleaños o actividades extracurriculares que solo tu familia puede ver.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/70 space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-square-check"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Checklist de Mochila y Tareas</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Control visual con barra de progreso para cartulinas, ropa de educación física, disfraces y cuadernos.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/70 space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-calendar-days"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Calendario Compartido</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Actos escolares, excursiones y reuniones de padres siempre visibles arriba, sin perderse entre mensajes.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/70 space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Chat con Fotos y PDFs</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Comparte fotos de notas del cuaderno de comunicaciones y autorizaciones en PDF al instante.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/70 space-y-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <h3 class="font-bold text-slate-900">Resumen Nocturno 20:00 hs</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Un resumen unificado de todo lo pendiente para el día siguiente antes de ir a dormir.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- PIE DE PÁGINA (SIN NETLIFY, LISTO PARA GITHUB PAGES)                    -->
+  <!-- ======================================================================= -->
+  <footer class="bg-slate-900 text-slate-400 py-8 text-center text-xs">
+    <div class="max-w-5xl mx-auto px-4 space-y-2">
+      <p class="text-white font-bold text-sm">🎒 Agenda Escolar — Aplicación Web para Familias y Tutores</p>
+      <p>Alojado de forma gratuita y abierta en GitHub Pages. Comparte el enlace libremente con tu comunidad educativa.</p>
+    </div>
+  </footer>
+
+  <!-- Input oculto para copiar al portapapeles de forma segura -->
+  <textarea id="clipboard-helper" class="sr-only"></textarea>
+
+  <script>
+    // =========================================================================
+    // DATOS INICIALES POR DEFECTO Y PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'agenda_escolar_github_v1';
+
+    const DEFAULT_STATE = {
+      activeTab: 'inicio',
+      loginMode: 'join', // 'join' | 'create'
+      selectedNivel: 'Jardín',
+      selectedPrivTipo: '🎂 Cumpleaños',
+      selectedTareaCat: '📚 Tarea Escolar',
+      selectedEventoTipo: '🇦🇷 Acto Escolar',
+      filterPrivTipo: 'Todos',
+      dailyReminderEnabled: true,
+      currentUser: {
+        parentName: 'Tutor de Mateo (Laura)',
+      },
+      salasDB: {
+        'SALA-ROJA': {
+          salaId: 'SALA-ROJA',
+          institucion: 'Jardín de Infantes N° 901',
+          nivel: 'Jardín',
+          nombreSala: 'Sala Roja - Turno Mañana',
+          password: '1234',
+          childName: 'Mateo',
+          calendario: [
+            { id: 1, tipo: '🇦🇷 Acto Escolar', titulo: 'Acto Día de la Tradición (venir con pañuelo celeste)', fecha: 'Viernes 28/11 - 10:00 hs', autor: 'Seño Mariela' },
+            { id: 2, tipo: '🗣️ Reunión Familias', titulo: 'Reunión de cierre de año y entrega de carpetas', fecha: 'Miércoles 03/12 - 08:30 hs', autor: 'Tutora de Sofía' },
+            { id: 3, tipo: '🚌 Excursión', titulo: 'Salida educativa a la Granja Educativa', fecha: 'Jueves 11/12 - 09:00 hs', autor: 'Tutor de Lucas' },
+            { id: 4, tipo: '🎈 Fiesta/Cumple', titulo: 'Cumpleaños de Emma en el pelotero "Mundo Mágico"', fecha: 'Sábado 13/12 - 16:00 hs', autor: 'Flia. de Emma' }
+          ],
+          chat: [
+            { id: 101, autor: 'Tutora de Sofía', tipo: 'texto', texto: '¡Hola familias! ¿Alguien recuerda de qué color había que llevar la cartulina mañana? 😊', hora: '14:15' },
+            { id: 102, autor: 'Tutor de Lucas', tipo: 'texto', texto: '¡Hola! La seño anotó en el cuaderno que es cartulina celeste o blanca, y una plasticola de color.', hora: '14:18' },
+            { id: 103, autor: 'Flia. de Emma', tipo: 'documento', archivoNombre: 'Autorizacion_Excursion_Granja.pdf', hora: '15:02' },
+            { id: 104, autor: 'Seño Mariela (Admin)', tipo: 'imagen', caption: '¡Miren qué lindos quedaron los trabajitos de hoy!', imgColor: 'from-amber-200 to-orange-300', imgIcon: 'fa-palette', hora: '16:40' }
+          ]
+        },
+        '3GRADO-B': {
+          salaId: '3GRADO-B',
+          institucion: 'Escuela Primaria N° 14 Belgrano',
+          nivel: 'Primaria',
+          nombreSala: '3° Grado "B"',
+          password: '2026',
+          childName: 'Valentina',
+          calendario: [
+            { id: 201, tipo: '🇦🇷 Acto Escolar', titulo: 'Muestra anual de Educación Física en el patio', fecha: 'Martes 02/12 - 14:30 hs', autor: 'Prof. Martín' },
+            { id: 202, tipo: '🗣️ Reunión Familias', titulo: 'Firma de boletines del último trimestre', fecha: 'Viernes 12/12 - 13:15 hs', autor: 'Tutora de Tiago' }
+          ],
+          chat: [
+            { id: 301, autor: 'Tutora de Tiago', tipo: 'texto', texto: '¡Buenas tardes! Recuerden que mañana tienen Ed. Física y tienen que llevar botellita de agua.', hora: '16:10' }
+          ]
+        }
+      },
+      joinedSalas: ['SALA-ROJA'],
+      activeSalaId: null,
+      privateActivities: {
+        'Mateo': [
+          { id: 1, tipo: '🩺 Turno Médico', titulo: 'Control pediátrico anual y vacunas', fecha: 'Jueves 27/11 - 17:30 hs' },
+          { id: 2, tipo: '🎂 Cumpleaños', titulo: 'Comprar regalo para el cumple de Emma', fecha: 'Viernes 12/12 - 18:00 hs' },
+          { id: 3, tipo: '⚽ Actividad Extra', titulo: 'Clase de natación (llevar antiparras)', fecha: 'Sábado 29/11 - 10:30 hs' }
+        ],
+        'Valentina': [
+          { id: 4, tipo: '⏰ Recordatorio', titulo: 'Pagar cuota de cooperadora escolar', fecha: 'Lunes 01/12' }
+        ]
+      },
+      tasks: {
+        'Mateo': [
+          { id: 1, cat: '✂️ Materiales/Cartulina', texto: 'Llevar 1 cartulina celeste y plasticola', done: false },
+          { id: 2, cat: '🎭 Disfraz/Ropa', texto: 'Preparar guardapolvo pintado para taller de arte', done: false },
+          { id: 3, cat: '👟 Ed. Física', texto: 'Zapatillas con abrojo y botellita de agua con nombre', done: true },
+          { id: 4, cat: '📚 Tarea Escolar', texto: 'Firmar autorización de excursión en el cuaderno rojo', done: false }
+        ],
+        'Valentina': [
+          { id: 5, cat: '📚 Tarea Escolar', texto: 'Terminar ejercicios de matemática pág. 42', done: false },
+          { id: 6, cat: '👟 Ed. Física', texto: 'Remera blanca del colegio y shorts azul', done: true }
+        ]
+      }
+    };
+
+    // Cargar estado guardado si existe
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('No se pudo leer localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderApp();
+      showPushNotification('Datos restaurados', 'Se restablecieron las salas y tareas iniciales.', 'fa-rotate-left');
+    }
+
+    // =========================================================================
+    // PANTALLA COMPLETA DE LA APP EN MÓVILES / ESCRITORIO
+    // =========================================================================
+    function toggleFullScreenApp(enable) {
+      const wrapper = document.getElementById('phone-wrapper');
+      const notch = document.getElementById('phone-notch');
+      const exitBtn = document.getElementById('exit-fullscreen-btn');
+      if (!wrapper) return;
+
+      if (enable) {
+        wrapper.classList.add('app-fullscreen-mode');
+        if (notch) notch.classList.add('hidden');
+        if (exitBtn) exitBtn.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        wrapper.classList.remove('app-fullscreen-mode');
+        if (notch) notch.classList.remove('hidden');
+        if (exitBtn) exitBtn.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function quickDemoLogin(salaId) {
+      enterSala(salaId);
+      const phoneEl = document.getElementById('phone-wrapper');
+      if (phoneEl) {
+        phoneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // =========================================================================
+    // UTILIDADES UI (NOTIFICACIONES EMERGENTES Y PORTAPAPELES)
+    // =========================================================================
+    let toastTimeout = null;
+    function showPushNotification(title, body, iconClass = 'fa-bell') {
+      const banner = document.getElementById('push-banner');
+      document.getElementById('push-title').textContent = title;
+      document.getElementById('push-body').textContent = body;
+      document.getElementById('push-icon').className = `fa-solid ${iconClass}`;
+      
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4200);
+    }
+
+    function copyTextToClipboard(text) {
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = text;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showPushNotification('¡Invitación copiada!', 'Pégala en el grupo de WhatsApp de familias y tutores.', 'fa-share-nodes');
+      } catch (err) {
+        showPushNotification('Código listo', `Comparte el código: ${text}`, 'fa-key');
+      }
+    }
+
+    function getActiveSala() {
+      return state.activeSalaId ? state.salasDB[state.activeSalaId] : null;
+    }
+
+    function updateBadges() {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const child = sala.childName;
+      const pendingTasks = (state.tasks[child] || []).filter(t => !t.done).length;
+      const privCount = (state.privateActivities[child] || []).length;
+      const totalAvisos = pendingTasks + privCount + sala.calendario.length;
+
+      const badgeTareas = document.getElementById('badge-tareas');
+      if (badgeTareas) {
+        badgeTareas.textContent = pendingTasks;
+        badgeTareas.classList.toggle('hidden', pendingTasks === 0);
+      }
+
+      const badgeAvisos = document.getElementById('badge-avisos');
+      if (badgeAvisos) {
+        badgeAvisos.textContent = totalAvisos;
+        badgeAvisos.classList.toggle('hidden', totalAvisos === 0);
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN PRINCIPAL DE LA APP
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      saveState();
+      renderApp();
+    }
+
+    function enterSala(salaId, customChildName = null) {
+      const sala = state.salasDB[salaId];
+      if (!sala) return;
+      if (customChildName) {
+        sala.childName = customChildName;
+      }
+      if (!state.joinedSalas.includes(salaId)) {
+        state.joinedSalas.push(salaId);
+      }
+      if (!state.tasks[sala.childName]) {
+        state.tasks[sala.childName] = [
+          { id: Date.now(), cat: '📚 Tarea Escolar', texto: 'Revisar cuaderno de comunicaciones', done: false }
+        ];
+      }
+      if (!state.privateActivities[sala.childName]) {
+        state.privateActivities[sala.childName] = [];
+      }
+      state.activeSalaId = salaId;
+      state.activeTab = 'calendario';
+      saveState();
+      showPushNotification(`Bienvenido/a a ${sala.nombreSala}`, `Organizando actividades de ${sala.childName}`, 'fa-school');
+      renderApp();
+    }
+
+    function exitSala() {
+      state.activeSalaId = null;
+      state.activeTab = 'inicio';
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE PANTALLAS DE LA APP
+    // =========================================================================
+    function renderApp() {
+      const header = document.getElementById('app-header');
+      const nav = document.getElementById('bottom-nav');
+      const content = document.getElementById('app-content');
+      const sala = getActiveSala();
+
+      if (!sala) {
+        header.classList.add('hidden');
+        nav.classList.add('hidden');
+        content.innerHTML = renderInicioScreen(false);
+        return;
+      }
+
+      header.classList.remove('hidden');
+      nav.classList.remove('hidden');
+
+      document.getElementById('header-nivel').textContent = sala.nivel;
+      document.getElementById('header-institucion').textContent = sala.institucion;
+      document.getElementById('header-sala').textContent = sala.nombreSala;
+      document.getElementById('header-hijo').innerHTML = `${sala.childName} <i class="fa-solid fa-chevron-down text-[9px] text-amber-400"></i>`;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition relative ${
+          isCurrent ? 'text-[#1E3A8A] bg-blue-50' : 'text-slate-400 hover:text-slate-600'
+        }`;
+      });
+
+      updateBadges();
+
+      switch (state.activeTab) {
+        case 'inicio':
+          content.innerHTML = renderInicioScreen(true);
+          break;
+        case 'individual':
+          content.innerHTML = renderIndividualScreen(sala);
+          break;
+        case 'tareas':
+          content.innerHTML = renderTareasScreen(sala);
+          break;
+        case 'calendario':
+          content.innerHTML = renderCalendarioScreen(sala);
+          break;
+        case 'chat':
+          content.innerHTML = renderChatScreen(sala);
+          scrollChatToBottom();
+          break;
+        case 'avisos':
+          content.innerHTML = renderAvisosScreen(sala);
+          break;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. INICIO – MIS SALAS Y CURSOS
+    // -------------------------------------------------------------------------
+    function renderInicioScreen(isInsideSala) {
+      const salaActual = getActiveSala();
+
+      return `
+        <div class="p-4 space-y-4">
+          ${!isInsideSala ? `
+            <div class="bg-gradient-to-br from-[#1E3A8A] to-blue-800 text-white p-5 rounded-3xl shadow-lg">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-[#F59E0B] flex items-center justify-center text-2xl shadow-md">🎒</div>
+                <div>
+                  <h2 class="text-xl font-extrabold tracking-tight">Agenda Escolar</h2>
+                  <p class="text-xs text-blue-200">Jardín, Preescolar y Primaria</p>
+                </div>
+              </div>
+              <p class="text-xs text-blue-100 mt-3 leading-relaxed">
+                Crea el curso o sala o ingresa con el código y contraseña compartidos por los responsables del grupo.
+              </p>
+            </div>
+          ` : `
+            <div class="bg-gradient-to-br from-[#1E3A8A] to-blue-900 text-white p-4 rounded-2xl shadow-md space-y-2.5">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#F59E0B] text-white">${salaActual.nivel}</span>
+                  <h3 class="text-lg font-bold mt-1">${salaActual.nombreSala}</h3>
+                  <p class="text-xs text-blue-200">${salaActual.institucion}</p>
+                </div>
+                <span class="bg-blue-950/70 border border-blue-700 px-2.5 py-1 rounded-xl text-xs font-mono font-bold text-amber-300">
+                  ${salaActual.salaId}
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-xs bg-blue-950/50 px-3 py-2 rounded-xl">
+                <span>Alumno/a: <strong>${salaActual.childName}</strong></span>
+                <span>Clave: <strong class="font-mono">${salaActual.password}</strong></span>
+              </div>
+              <button onclick="shareCurrentSala()" class="w-full py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow transition">
+                <i class="fa-solid fa-share-nodes"></i> Compartir Código con Tutores
+              </button>
+            </div>
+          `}
+
+          <!-- Mis Salas Guardadas -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+            <div class="flex justify-between items-center">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                <i class="fa-solid fa-children text-[#1E3A8A] mr-1"></i> Mis Salas y Cursos Activos
+              </h3>
+              <span class="text-[11px] text-slate-400">Toca para entrar</span>
+            </div>
+            <div class="space-y-2">
+              ${Object.values(state.salasDB).map(s => {
+                const isSelected = state.activeSalaId === s.salaId;
+                return `
+                  <div onclick="enterSala('${s.salaId}')" class="cursor-pointer p-3 rounded-xl border transition flex items-center justify-between ${
+                    isSelected ? 'bg-blue-50/80 border-blue-400' : 'bg-slate-50 hover:bg-blue-50/40 border-slate-200'
+                  }">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-900">${s.nivel}</span>
+                        <span class="text-xs font-bold text-slate-800 truncate">${s.nombreSala}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 truncate mt-0.5">${s.institucion} • <strong>${s.childName}</strong></p>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                      <span class="text-[10px] font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-700">${s.salaId}</span>
+                      <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">${isSelected ? 'Activa ✓' : 'Entrar →'}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Formulario: Ingresar con Código o Crear Nueva Sala -->
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+              <button onclick="setLoginMode('join')" class="py-2 text-xs font-bold rounded-lg transition ${
+                state.loginMode === 'join' ? 'bg-[#1E3A8A] text-white shadow-sm' : 'text-slate-600'
+              }">Ingresar con Código</button>
+              <button onclick="setLoginMode('create')" class="py-2 text-xs font-bold rounded-lg transition ${
+                state.loginMode === 'create' ? 'bg-[#1E3A8A] text-white shadow-sm' : 'text-slate-600'
+              }">Crear Sala / Curso</button>
+            </div>
+
+            ${state.loginMode === 'join' ? `
+              <div class="space-y-2.5">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-600">Nombre del niño o niña</label>
+                  <input id="join-child" type="text" value="Mateo" placeholder="Ej: Mateo" class="w-full mt-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-600">Código de invitación</label>
+                    <input id="join-code" type="text" value="SALA-ROJA" placeholder="Ej: SALA-ROJA" class="w-full mt-1 px-3 py-2 text-xs uppercase font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-600">Contraseña</label>
+                    <input id="join-pass" type="password" value="1234" placeholder="••••" class="w-full mt-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                  </div>
+                </div>
+                <button onclick="handleJoinSala()" class="w-full py-3 bg-[#F59E0B] hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md transition">
+                  Ingresar a la Sala
+                </button>
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-600">Institución Educativa</label>
+                  <input id="create-inst" type="text" placeholder="Ej: Jardín Maternal Arcoíris" class="w-full mt-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-600">Nivel Educativo</label>
+                  <div class="grid grid-cols-3 gap-1.5 mt-1">
+                    ${['Jardín', 'Preescolar', 'Primaria'].map(niv => `
+                      <button type="button" onclick="setCreateNivel('${niv}')" class="py-1.5 text-xs font-semibold rounded-xl border transition ${
+                        state.selectedNivel === niv ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-600 border-slate-200'
+                      }">${niv}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-600">Sala o Curso</label>
+                    <input id="create-sala" type="text" placeholder="Ej: Sala Verde" class="w-full mt-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-600">Nombre del alumno/a</label>
+                    <input id="create-child" type="text" placeholder="Ej: Benjamín" class="w-full mt-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-600">Código de invitación</label>
+                    <div class="flex gap-1 mt-1">
+                      <input id="create-code" type="text" value="SALA-2026" class="w-full px-2.5 py-2 text-xs uppercase font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                      <button type="button" onclick="generateRandomCode()" title="Generar código" class="px-2.5 bg-slate-200 hover:bg-slate-300 rounded-xl text-slate-700 text-xs">
+                        <i class="fa-solid fa-dice"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-600">Crear contraseña</label>
+                    <input id="create-pass" type="text" placeholder="Ej: 5678" class="w-full mt-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+                  </div>
+                </div>
+                <button onclick="handleCreateSala()" class="w-full py-3 bg-[#10B981] hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition">
+                  Crear Sala y Compartir Código
+                </button>
+              </div>
+            `}
+          </div>
+
+          ${isInsideSala ? `
+            <button onclick="exitSala()" class="w-full py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl transition">
+              <i class="fa-solid fa-right-from-bracket mr-1"></i> Salir a Pantalla de Bienvenida
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function setLoginMode(mode) {
+      state.loginMode = mode;
+      renderApp();
+    }
+
+    function setCreateNivel(niv) {
+      state.selectedNivel = niv;
+      renderApp();
+    }
+
+    function generateRandomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'SALA-';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      const input = document.getElementById('create-code');
+      if (input) input.value = code;
+    }
+
+    function handleJoinSala() {
+      const code = (document.getElementById('join-code')?.value || '').trim().toUpperCase();
+      const pass = (document.getElementById('join-pass')?.value || '').trim();
+      const child = (document.getElementById('join-child')?.value || '').trim() || 'Mateo';
+
+      const sala = state.salasDB[code];
+      if (!sala) {
+        showPushNotification('Sala no encontrada', 'Prueba con SALA-ROJA o 3GRADO-B', 'fa-circle-exclamation');
+        return;
+      }
+      if (sala.password !== pass) {
+        showPushNotification('Contraseña incorrecta', 'Verifica la clave con los responsables de la sala.', 'fa-lock');
+        return;
+      }
+      enterSala(code, child);
+    }
+
+    function handleCreateSala() {
+      const inst = (document.getElementById('create-inst')?.value || '').trim();
+      const nombreSala = (document.getElementById('create-sala')?.value || '').trim();
+      const child = (document.getElementById('create-child')?.value || '').trim();
+      const code = (document.getElementById('create-code')?.value || '').trim().toUpperCase();
+      const pass = (document.getElementById('create-pass')?.value || '').trim();
+
+      if (!inst || !nombreSala || !child || !code || !pass) {
+        showPushNotification('Faltan datos', 'Completa todos los campos para crear la sala.', 'fa-circle-info');
+        return;
+      }
+
+      state.salasDB[code] = {
+        salaId: code,
+        institucion: inst,
+        nivel: state.selectedNivel,
+        nombreSala: nombreSala,
+        password: pass,
+        childName: child,
+        calendario: [
+          { id: Date.now(), tipo: '🗣️ Reunión Familias', titulo: 'Bienvenida al grupo de responsables de ' + nombreSala, fecha: 'Próxima semana', autor: state.currentUser.parentName }
+        ],
+        chat: [
+          { id: Date.now(), autor: state.currentUser.parentName, tipo: 'texto', texto: `¡Hola a todos! Creé este espacio para organizar las actividades de ${nombreSala}.`, hora: 'Ahora' }
+        ]
+      };
+      enterSala(code, child);
+    }
+
+    function shareCurrentSala() {
+      const s = getActiveSala();
+      if (!s) return;
+      // Detecta automáticamente la URL real donde esté alojado (ej. GitHub Pages)
+      let baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const inviteLink = `${baseUrl}?sala=${encodeURIComponent(s.salaId)}`;
+      const msg = `¡Hola! Sumate a la sala "${s.nombreSala}" (${s.nivel}) de ${s.institucion} en Agenda Escolar.\n\n🔗 Ingresa directo desde este link:\n${inviteLink}\n\n🔑 Código: ${s.salaId}\n🔒 Contraseña: ${s.password}`;
+      copyTextToClipboard(msg);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. ACTIVIDADES INDIVIDUALES (PRIVADAS DE CADA FAMILIA)
+    // -------------------------------------------------------------------------
+    function renderIndividualScreen(sala) {
+      const child = sala.childName;
+      const allItems = state.privateActivities[child] || [];
+      const tipos = ['🎂 Cumpleaños', '🩺 Turno Médico', '⚽ Actividad Extra', '⏰ Recordatorio'];
+      const filtered = state.filterPrivTipo === 'Todos'
+        ? allItems
+        : allItems.filter(i => i.tipo === state.filterPrivTipo);
+
+      return `
+        <div class="p-4 space-y-4">
+          <div class="bg-purple-900 text-white p-4 rounded-2xl shadow-md flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-purple-700 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold">Agenda Privada de ${child}</h2>
+              <p class="text-[11px] text-purple-200 leading-tight mt-0.5">
+                Solo visible para tu familia. Nadie más en la sala puede ver estos recordatorios.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+            <p class="text-xs font-bold text-slate-700">Nueva actividad individual</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${tipos.map(t => `
+                <button type="button" onclick="setPrivTipo('${t}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition ${
+                  state.selectedPrivTipo === t ? 'bg-purple-700 text-white border-purple-700' : 'bg-slate-50 text-slate-600 border-slate-200'
+                }">${t}</button>
+              `).join('')}
+            </div>
+            <input id="priv-title" type="text" placeholder="Ej: Turno dentista, regalo cumple..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600" />
+            <div class="flex gap-2">
+              <input id="priv-date" type="text" placeholder="Ej: Jueves 17:30 hs" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-purple-600" />
+              <button onclick="addPrivateActivity()" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs rounded-xl shadow transition">
+                + Agregar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${['Todos', ...tipos].map(f => `
+              <button onclick="setPrivFilter('${f}')" class="px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 transition ${
+                state.filterPrivTipo === f ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200'
+              }">${f}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2">
+            ${filtered.length === 0 ? `
+              <div class="text-center py-8 bg-white rounded-2xl border border-dashed border-slate-300">
+                <p class="text-xs text-slate-400">No hay recordatorios privados en esta categoría.</p>
+              </div>
+            ` : filtered.map(item => `
+              <div class="bg-white p-3.5 rounded-2xl shadow-sm border-l-4 border-purple-600 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">${item.tipo}</span>
+                  <p class="text-xs font-bold text-slate-800 mt-1">${item.titulo}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-regular fa-clock mr-1"></i>${item.fecha}</p>
+                </div>
+                <button onclick="deletePrivateActivity(${item.id})" class="p-2 text-slate-400 hover:text-rose-500 transition" title="Eliminar">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setPrivTipo(t) {
+      state.selectedPrivTipo = t;
+      renderApp();
+    }
+
+    function setPrivFilter(f) {
+      state.filterPrivTipo = f;
+      renderApp();
+    }
+
+    function addPrivateActivity() {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const titulo = (document.getElementById('priv-title')?.value || '').trim();
+      const fecha = (document.getElementById('priv-date')?.value || '').trim() || 'Esta semana';
+      if (!titulo) {
+        showPushNotification('Escribe un detalle', 'Ingresa el título del recordatorio privado.', 'fa-pen');
+        return;
+      }
+      state.privateActivities[sala.childName].unshift({
+        id: Date.now(),
+        tipo: state.selectedPrivTipo,
+        titulo,
+        fecha
+      });
+      saveState();
+      showPushNotification('Guardado en agenda privada', titulo, 'fa-user-shield');
+      renderApp();
+    }
+
+    function deletePrivateActivity(id) {
+      const sala = getActiveSala();
+      if (!sala) return;
+      state.privateActivities[sala.childName] = state.privateActivities[sala.childName].filter(i => i.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TAREAS Y MOCHILA ESCOLAR (CHECKLIST)
+    // -------------------------------------------------------------------------
+    function renderTareasScreen(sala) {
+      const child = sala.childName;
+      const list = state.tasks[child] || [];
+      const doneCount = list.filter(t => t.done).length;
+      const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+      const categorias = ['📚 Tarea Escolar', '✂️ Materiales/Cartulina', '🎭 Disfraz/Ropa', '👟 Ed. Física'];
+
+      return `
+        <div class="p-4 space-y-4">
+          <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-md">
+            <div class="flex justify-between items-center">
+              <div>
+                <h2 class="text-sm font-bold">Mochila y Tareas de ${child}</h2>
+                <p class="text-[11px] text-emerald-100 mt-0.5">${doneCount} de ${list.length} elementos listos</p>
+              </div>
+              <span class="text-lg font-extrabold bg-white/20 px-2.5 py-1 rounded-xl">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-950/40 rounded-full mt-3 overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+            <p class="text-xs font-bold text-slate-700">Agregar pendiente o material</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${categorias.map(c => `
+                <button type="button" onclick="setTareaCat('${c}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition ${
+                  state.selectedTareaCat === c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200'
+                }">${c}</button>
+              `).join('')}
+            </div>
+            <div class="flex gap-2">
+              <input id="tarea-input" type="text" placeholder="Ej: Llevar cartulina naranja, cuaderno..." class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600" />
+              <button onclick="addTask()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition">
+                + Sumar
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${list.map(t => `
+              <div onclick="toggleTask(${t.id})" class="cursor-pointer bg-white p-3.5 rounded-2xl shadow-sm border transition flex items-center justify-between gap-3 ${
+                t.done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100 hover:border-blue-300'
+              }">
+                <div class="flex items-start gap-3 min-w-0">
+                  <div class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition ${
+                    t.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white'
+                  }">
+                    ${t.done ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold text-slate-500">${t.cat}</span>
+                    <p class="text-xs font-semibold mt-0.5 ${t.done ? 'line-through text-slate-400' : 'text-slate-800'}">
+                      ${t.texto}
+                    </p>
+                  </div>
+                </div>
+                <button onclick="event.stopPropagation(); deleteTask(${t.id})" class="p-1.5 text-slate-300 hover:text-rose-500 transition">
+                  <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setTareaCat(cat) {
+      state.selectedTareaCat = cat;
+      renderApp();
+    }
+
+    function addTask() {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const texto = (document.getElementById('tarea-input')?.value || '').trim();
+      if (!texto) {
+        showPushNotification('Campo vacío', 'Escribe qué debe llevar o hacer tu hijo/a.', 'fa-list-check');
+        return;
+      }
+      state.tasks[sala.childName].unshift({
+        id: Date.now(),
+        cat: state.selectedTareaCat,
+        texto,
+        done: false
+      });
+      saveState();
+      showPushNotification('Añadido a la mochila', texto, 'fa-square-check');
+      renderApp();
+    }
+
+    function toggleTask(id) {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const item = state.tasks[sala.childName].find(t => t.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+      renderApp();
+    }
+
+    function deleteTask(id) {
+      const sala = getActiveSala();
+      if (!sala) return;
+      state.tasks[sala.childName] = state.tasks[sala.childName].filter(t => t.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CALENDARIO COMPARTIDO DE LA SALA / CURSO
+    // -------------------------------------------------------------------------
+    function renderCalendarioScreen(sala) {
+      const tiposEvento = ['🇦🇷 Acto Escolar', '🗣️ Reunión Familias', '🚌 Excursión', '🎈 Fiesta/Cumple'];
+
+      return `
+        <div class="p-4 space-y-4">
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-[#1E3A8A]">Publicar evento para toda la sala</p>
+              <span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">Compartido</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${tiposEvento.map(t => `
+                <button type="button" onclick="setEventoTipo('${t}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition ${
+                  state.selectedEventoTipo === t ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]' : 'bg-slate-50 text-slate-600 border-slate-200'
+                }">${t}</button>
+              `).join('')}
+            </div>
+            <input id="ev-titulo" type="text" placeholder="Ej: Acto día de la bandera, traer escarapela..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+            <div class="flex gap-2">
+              <input id="ev-fecha" type="text" placeholder="Ej: Viernes 15/12 - 09:30 hs" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-[#1E3A8A]" />
+              <button onclick="addSharedEvent()" class="px-4 py-2 bg-[#F59E0B] hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow transition">
+                Publicar
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Próximos Eventos de ${sala.nombreSala}
+            </h3>
+            ${sala.calendario.map(ev => `
+              <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+                <div class="flex justify-between items-start gap-2">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-[#1E3A8A] border border-blue-100">
+                    ${ev.tipo}
+                  </span>
+                  <span class="text-[10px] text-slate-400">Por ${ev.autor}</span>
+                </div>
+                <p class="text-xs font-bold text-slate-800 leading-snug">${ev.titulo}</p>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                  <span class="text-[11px] font-semibold text-amber-700">
+                    <i class="fa-regular fa-calendar mr-1"></i>${ev.fecha}
+                  </span>
+                  <button onclick="copyEventToTasks('${ev.titulo.replace(/'/g, "\\'")}')" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+                    <i class="fa-solid fa-plus-circle"></i> Pasar a Tareas
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setEventoTipo(tipo) {
+      state.selectedEventoTipo = tipo;
+      renderApp();
+    }
+
+    function addSharedEvent() {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const titulo = (document.getElementById('ev-titulo')?.value || '').trim();
+      const fecha = (document.getElementById('ev-fecha')?.value || '').trim() || 'Fecha a confirmar';
+      if (!titulo) {
+        showPushNotification('Falta el título', 'Describe el evento escolar para los responsables.', 'fa-calendar-plus');
+        return;
+      }
+      sala.calendario.unshift({
+        id: Date.now(),
+        tipo: state.selectedEventoTipo,
+        titulo,
+        fecha,
+        autor: state.currentUser.parentName
+      });
+      saveState();
+      showPushNotification('Evento publicado en la sala', `Todos los responsables de ${sala.nombreSala} fueron notificados.`, 'fa-calendar-check');
+      renderApp();
+    }
+
+    function copyEventToTasks(titulo) {
+      const sala = getActiveSala();
+      if (!sala) return;
+      state.tasks[sala.childName].unshift({
+        id: Date.now(),
+        cat: '📚 Tarea Escolar',
+        texto: `Preparar: ${titulo}`,
+        done: false
+      });
+      saveState();
+      showPushNotification('Copiado a Tareas', `Se agregó a la lista de ${sala.childName}`, 'fa-square-check');
+      updateBadges();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. CHAT DE TUTORES Y FAMILIAS (MENSAJES, FOTOS Y DOCUMENTOS)
+    // -------------------------------------------------------------------------
+    function renderChatScreen(sala) {
+      return `
+        <div class="h-full flex flex-col bg-[#ECE5DD]/40">
+          <div class="bg-blue-50 border-b border-blue-100 px-3 py-2 flex items-center justify-between text-[11px] text-blue-900">
+            <span><i class="fa-solid fa-users mr-1"></i> Grupo de responsables • <strong>${sala.nombreSala}</strong></span>
+            <span class="text-emerald-600 font-bold">● En línea</span>
+          </div>
+
+          <div id="chat-messages" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5">
+            ${sala.chat.map(msg => {
+              const isMe = msg.autor === state.currentUser.parentName;
+              return `
+                <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                  <div class="max-w-[82%] rounded-2xl px-3 py-2 shadow-sm ${
+                    isMe ? 'bg-[#1E3A8A] text-white rounded-br-sm' : 'bg-white text-slate-800 border border-slate-100 rounded-bl-sm'
+                  }">
+                    ${!isMe ? `<p class="text-[10px] font-bold text-[#F59E0B] mb-0.5">${msg.autor}</p>` : ''}
+                    
+                    ${msg.tipo === 'texto' ? `
+                      <p class="text-xs leading-relaxed">${msg.texto}</p>
+                    ` : ''}
+
+                    ${msg.tipo === 'documento' ? `
+                      <div class="flex items-center gap-2.5 p-2 rounded-xl ${isMe ? 'bg-blue-800' : 'bg-slate-100'} my-1">
+                        <div class="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0">
+                          <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-[11px] font-bold truncate">${msg.archivoNombre}</p>
+                          <p class="text-[9px] opacity-75">Documento PDF • Toca para ver</p>
+                        </div>
+                      </div>
+                    ` : ''}
+
+                    ${msg.tipo === 'imagen' ? `
+                      <div class="my-1 space-y-1.5">
+                        <div class="w-48 h-28 rounded-xl bg-gradient-to-br ${msg.imgColor} flex flex-col items-center justify-center text-slate-800 shadow-inner">
+                          <i class="fa-solid ${msg.imgIcon} text-2xl mb-1"></i>
+                          <span class="text-[10px] font-bold">Foto compartida</span>
+                        </div>
+                        <p class="text-xs">${msg.caption}</p>
+                      </div>
+                    ` : ''}
+
+                    <p class="text-[9px] text-right mt-1 ${isMe ? 'text-blue-200' : 'text-slate-400'}">${msg.hora}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-white border-t border-slate-200 p-2 space-y-1.5">
+            <div class="flex gap-1.5 px-1">
+              <button onclick="sendQuickAttachment('imagen')" class="text-[10px] font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 px-2.5 py-1 rounded-lg border border-amber-200 transition">
+                <i class="fa-solid fa-camera mr-1"></i> Foto de cuaderno
+              </button>
+              <button onclick="sendQuickAttachment('documento')" class="text-[10px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 px-2.5 py-1 rounded-lg border border-rose-200 transition">
+                <i class="fa-solid fa-file-arrow-up mr-1"></i> Adjuntar PDF
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="chat-input" type="text" onkeydown="if(event.key==='Enter') sendChatMessage()" placeholder="Escribe un mensaje a los responsables..." class="flex-1 px-3 py-2 text-xs bg-slate-100 rounded-full focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1E3A8A]" />
+              <button onclick="sendChatMessage()" class="w-9 h-9 rounded-full bg-[#1E3A8A] hover:bg-blue-800 text-white flex items-center justify-center shrink-0 shadow transition">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function scrollChatToBottom() {
+      setTimeout(() => {
+        const box = document.getElementById('chat-messages');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 30);
+    }
+
+    function sendChatMessage() {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const input = document.getElementById('chat-input');
+      const texto = (input?.value || '').trim();
+      if (!texto) return;
+
+      const now = new Date();
+      const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      sala.chat.push({
+        id: Date.now(),
+        autor: state.currentUser.parentName,
+        tipo: 'texto',
+        texto,
+        hora
+      });
+      saveState();
+      renderApp();
+    }
+
+    function sendQuickAttachment(tipo) {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const now = new Date();
+      const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      if (tipo === 'imagen') {
+        sala.chat.push({
+          id: Date.now(),
+          autor: state.currentUser.parentName,
+          tipo: 'imagen',
+          caption: 'Les paso foto de la nota que pegaron hoy en el cuaderno.',
+          imgColor: 'from-sky-200 to-indigo-300',
+          imgIcon: 'fa-book-open',
+          hora
+        });
+      } else {
+        sala.chat.push({
+          id: Date.now(),
+          autor: state.currentUser.parentName,
+          tipo: 'documento',
+          archivoNombre: 'Lista_Materiales_Acto.pdf',
+          hora
+        });
+      }
+      saveState();
+      renderApp();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. AVISOS Y RESUMEN DIARIO (20:00 HS)
+    // -------------------------------------------------------------------------
+    function renderAvisosScreen(sala) {
+      const child = sala.childName;
+      const pendingTasks = (state.tasks[child] || []).filter(t => !t.done);
+      const privItems = state.privateActivities[child] || [];
+
+      return `
+        <div class="p-4 space-y-4">
+          <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white p-4 rounded-2xl shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#F59E0B] flex items-center justify-center text-base">
+                  <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold">Resumen Nocturno (20:00 hs)</h2>
+                  <p class="text-[11px] text-slate-300">Para preparar la mochila sin olvidos</p>
+                </div>
+              </div>
+              <button onclick="toggleDailyReminder()" class="w-11 h-6 rounded-full transition p-0.5 ${
+                state.dailyReminderEnabled ? 'bg-emerald-500' : 'bg-slate-600'
+              }">
+                <div class="w-5 h-5 rounded-full bg-white transition-transform ${
+                  state.dailyReminderEnabled ? 'translate-x-5' : 'translate-x-0'
+                }"></div>
+              </button>
+            </div>
+            <button onclick="simulateNightlyPush()" class="w-full py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-xs font-semibold transition">
+              <i class="fa-solid fa-paper-plane mr-1 text-amber-400"></i> Simular Notificación de las 20:00 hs
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Todo lo pendiente para ${child}
+            </h3>
+
+            ${pendingTasks.map(t => `
+              <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-emerald-500 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-emerald-700">${t.cat}</span>
+                  <p class="text-xs font-bold text-slate-800">${t.texto}</p>
+                </div>
+                <button onclick="switchTab('tareas')" class="text-[11px] font-bold text-blue-700">Ver →</button>
+              </div>
+            `).join('')}
+
+            ${privItems.map(p => `
+              <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-purple-500 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-purple-700">Privado • ${p.tipo}</span>
+                  <p class="text-xs font-bold text-slate-800">${p.titulo}</p>
+                  <p class="text-[10px] text-slate-400">${p.fecha}</p>
+                </div>
+                <button onclick="switchTab('individual')" class="text-[11px] font-bold text-blue-700">Ver →</button>
+              </div>
+            `).join('')}
+
+            ${sala.calendario.slice(0, 2).map(ev => `
+              <div class="bg-white p-3 rounded-2xl shadow-sm border-l-4 border-amber-500 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-amber-700">Sala • ${ev.tipo}</span>
+                  <p class="text-xs font-bold text-slate-800">${ev.titulo}</p>
+                  <p class="text-[10px] text-slate-400">${ev.fecha}</p>
+                </div>
+                <button onclick="switchTab('calendario')" class="text-[11px] font-bold text-blue-700">Ver →</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDailyReminder() {
+      state.dailyReminderEnabled = !state.dailyReminderEnabled;
+      saveState();
+      showPushNotification(
+        state.dailyReminderEnabled ? 'Recordatorio activado' : 'Recordatorio pausado',
+        state.dailyReminderEnabled ? 'Te avisaremos todos los días a las 20:00 hs.' : 'No recibirás alertas automáticas.',
+        'fa-clock'
+      );
+      renderApp();
+    }
+
+    function simulateNightlyPush() {
+      const sala = getActiveSala();
+      if (!sala) return;
+      const pending = (state.tasks[sala.childName] || []).filter(t => !t.done);
+      const firstItem = pending.length ? pending[0].texto : '¡Todo listo en la mochila!';
+      showPushNotification(
+        `🌙 Resumen 20:00 hs • ${sala.childName}`,
+        `Tienes ${pending.length} pendiente(s) para mañana. Ej: ${firstItem}`,
+        'fa-moon'
+      );
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN DE LA APLICACIÓN
+    // =========================================================================
+    window.onload = function () {
+      const updateClock = () => {
+        const now = new Date();
+        const clockEl = document.getElementById('status-clock');
+        if (clockEl) {
+          clockEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+      };
+      updateClock();
+      setInterval(updateClock, 30000);
+      renderApp();
+
+      // Si se abre mediante un enlace de invitación (?sala=CODIGO), precompletar el formulario
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const invitedSalaCode = urlParams.get('sala');
+        if (invitedSalaCode) {
+          const cleanCode = invitedSalaCode.trim().toUpperCase();
+          state.loginMode = 'join';
+          state.activeSalaId = null;
+          renderApp();
+          const codeInput = document.getElementById('join-code');
+          const passInput = document.getElementById('join-pass');
+          if (codeInput) codeInput.value = cleanCode;
+          if (passInput) {
+            passInput.value = '';
+            passInput.focus();
+          }
+          showPushNotification('Invitación detectada', `Ingresa la contraseña para unirte a ${cleanCode}`, 'fa-link');
+        }
+      } catch (e) {
+        // Ignorar si no hay parámetros URL
+      }
+    };
+  </script>
+</body>
+</html>
