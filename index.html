@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Agenda Escolar</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <script>
+    // Se guarda el aviso de instalación apenas llega, por si aparece antes de que cargue la app
+    window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); window.avisoInstalar = ev; });
+  </script>
   <meta name="theme-color" content="#1E3A8A" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2062,7 +2066,11 @@
       updateBadges();
       switch (state.activeTab) {
         case 'sorpresa': content.innerHTML = renderSorpresaScreen(); break;
-        case 'tareas': content.innerHTML = renderInvitacionAdmin() + renderTareasScreen(); break;
+        case 'tareas': {
+          const aviso = renderInstalar();
+          content.innerHTML = renderInvitacionAdmin() + (aviso ? `<div class="px-4 pt-4">${aviso}</div>` : '') + renderTareasScreen();
+          break;
+        }
         case 'chat': content.innerHTML = renderChatScreen(); scrollChatToBottom(); cargarImagenesChat(); break;
         case 'avisos': content.innerHTML = renderAvisosScreen(); break;
         case 'voy': content.innerHTML = renderVoyScreen(); break;
@@ -2176,6 +2184,7 @@
             <i class="fa-solid ${state.showCuenta ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
           </button>
           ${state.showCuenta ? `
+            ${renderInstalar(true)}
             ${state.editingPerfil ? renderPerfilForm(false) : `
               <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl">
                 <span><strong>${esc(state.perfil.nombre)}</strong> · ${esc(state.perfil.vinculo)}<br><span class="text-[10px] text-slate-500">${esc(state.user.email)}</span></span>
@@ -2191,37 +2200,67 @@
     // ---------------------------------------------------------------------
     // INSTALAR LA APP EN EL CELULAR
     // ---------------------------------------------------------------------
-    let installPrompt = null;
+    let installPrompt = window.avisoInstalar || null;
     const esStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    let installDismissed = false;
-    try { installDismissed = localStorage.getItem('agenda-install-dismissed') === '1'; } catch (e) {}
-    window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installPrompt = ev; renderApp(); });
-    window.addEventListener('appinstalled', () => { installPrompt = null; showPushNotification('¡App instalada!', 'Ya la tenés en la pantalla de inicio.', 'fa-mobile-screen'); renderApp(); });
+    const esAndroid = () => /android/i.test(navigator.userAgent);
+    const DIAS_RECORDAR = 3; // "Más adelante": cuántos días espera para volver a mostrarlo
+    const leerDato = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const guardarDato = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+    // 'nunca' o la fecha (en milisegundos) hasta la que no hay que mostrarlo
+    let installPref = leerDato('agenda-install-pref');
+    window.addEventListener('beforeinstallprompt', ev => {
+      ev.preventDefault(); installPrompt = ev;
+      guardarDato('agenda-instalada', null); // si el navegador lo ofrece, es que no está instalada
+      renderApp();
+    });
+    window.addEventListener('appinstalled', () => { installPrompt = null; window.avisoInstalar = null; guardarDato('agenda-instalada', '1'); showPushNotification('¡App instalada!', 'Ya la tenés en la pantalla de inicio.', 'fa-mobile-screen'); renderApp(); });
     async function instalarApp() {
       if (!installPrompt) return;
-      installPrompt.prompt();
-      try { await installPrompt.userChoice; } catch (e) {}
-      installPrompt = null; renderApp();
+      const aviso = installPrompt;
+      installPrompt = null; window.avisoInstalar = null;
+      let eleccion = null;
+      try { aviso.prompt(); eleccion = await aviso.userChoice; } catch (e) {}
+      if (eleccion && eleccion.outcome === 'dismissed') recordarInstalarLuego(); else renderApp();
     }
-    function ocultarInstalar() {
-      installDismissed = true;
-      try { localStorage.setItem('agenda-install-dismissed', '1'); } catch (e) {}
+    function recordarInstalarLuego() {
+      installPref = String(Date.now() + DIAS_RECORDAR * 86400000);
+      guardarDato('agenda-install-pref', installPref);
+      showPushNotification('Listo', `Te lo volvemos a mostrar en ${DIAS_RECORDAR} días.`, 'fa-clock');
       renderApp();
     }
-    function renderInstalar() {
-      if (esStandalone() || installDismissed) return '';
-      if (!installPrompt && !esIOS()) return '';
+    function ocultarInstalar() {
+      installPref = 'nunca';
+      guardarDato('agenda-install-pref', installPref);
+      showPushNotification('No se muestra más', 'Si cambiás de idea, está en "Mi cuenta".', 'fa-mobile-screen');
+      renderApp();
+    }
+    // desdeCuenta = true: se muestra siempre (salvo que ya esté abierta como app) y sin los botones para posponer
+    function renderInstalar(desdeCuenta = false) {
+      if (esStandalone()) return '';
+      if (!installPrompt && !esIOS() && !esAndroid()) return '';
+      if (!desdeCuenta) {
+        if (installPref === 'nunca' || Date.now() < Number(installPref || 0)) return '';
+        if (leerDato('agenda-instalada') === '1') return '';
+      }
+      let cuerpo;
+      if (installPrompt) {
+        cuerpo = `<p class="text-[11px] text-slate-600">Queda con su ícono en la pantalla de inicio y se abre a pantalla completa, como cualquier app.</p>
+          <button type="button" onclick="instalarApp()" class="w-full py-2.5 bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-xs rounded-xl">Instalar Agenda Escolar</button>`;
+      } else if (esIOS()) {
+        cuerpo = `<p class="text-[11px] text-slate-600">En iPhone: tocá el botón <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> de Safari y elegí <strong>"Agregar a pantalla de inicio"</strong>.</p>`;
+      } else {
+        cuerpo = `<p class="text-[11px] text-slate-600">En Android: abrí esta página en Chrome, tocá los tres puntos <i class="fa-solid fa-ellipsis-vertical"></i> del navegador y elegí <strong>"Instalar app"</strong> o <strong>"Agregar a pantalla principal"</strong>.</p>`;
+      }
       return `
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <p class="text-xs font-extrabold text-[#1E3A8A]"><i class="fa-solid fa-mobile-screen mr-1"></i> Instalá la app en tu celular</p>
-            <button type="button" onclick="ocultarInstalar()" aria-label="Ocultar" class="text-slate-400 hover:text-slate-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          ${installPrompt
-            ? `<p class="text-[11px] text-slate-600">Queda con su ícono en la pantalla de inicio y se abre a pantalla completa, como cualquier app.</p>
-               <button type="button" onclick="instalarApp()" class="w-full py-2.5 bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-xs rounded-xl">Instalar Agenda Escolar</button>`
-            : `<p class="text-[11px] text-slate-600">En iPhone: tocá el botón <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> de Safari y elegí <strong>"Agregar a pantalla de inicio"</strong>.</p>`}
+          <p class="text-xs font-extrabold text-[#1E3A8A]"><i class="fa-solid fa-mobile-screen mr-1"></i> Instalá la app en tu celular</p>
+          ${cuerpo}
+          ${desdeCuenta ? '' : `
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="recordarInstalarLuego()" class="py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Más adelante</button>
+            <button type="button" onclick="ocultarInstalar()" class="py-2 text-xs font-semibold text-slate-500 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl">No mostrar más</button>
+          </div>`}
         </div>`;
     }
 
@@ -3510,7 +3549,7 @@
       sendChatMessage, deleteMessage, sendAttachment, abrirAdjunto,
       toggleMenu, toggleMisSalas, cerrarMenu, menuIr, menuIrAcceso, volverInicio, irACuenta, abrirAcceso, cerrarAcceso, toggleResp,
       abrirEncuestas, irAEncuestas, volverAlChat, toggleEncForm, encOpSet, encOpAgregar, encOpQuitar, crearEncuesta, votarEncuesta, borrarEncuesta,
-      toggleDailyReminder, simulateNightlyPush, instalarApp, ocultarInstalar
+      toggleDailyReminder, simulateNightlyPush, instalarApp, ocultarInstalar, recordarInstalarLuego
     });
 
     // ---------------------------------------------------------------------
